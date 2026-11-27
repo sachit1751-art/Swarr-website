@@ -1,0 +1,6 @@
+{
+  "name": "Swarr",
+  "description": "Swarr: free, open-source music player for Android with synced lyrics, dynamic Material 3 color theming, 15-band EQ, offline downloads, radio, podcasts and listening rooms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

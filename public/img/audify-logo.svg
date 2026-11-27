@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="audify-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D3FF"/>
+      <stop offset="100%" stop-color="#245CDC"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#audify-bg)"/>
+  <g fill="#FFFFFF">
+    <rect x="270" y="440" width="41" height="144" rx="20.5"/>
+    <rect x="344" y="400" width="41" height="224" rx="20.5"/>
+    <rect x="417" y="361" width="42" height="302" rx="21"/>
+    <rect x="491" y="314" width="42" height="395" rx="21"/>
+    <rect x="565" y="361" width="42" height="302" rx="21"/>
+    <rect x="639" y="400" width="41" height="224" rx="20.5"/>
+    <rect x="713" y="440" width="41" height="144" rx="20.5"/>
+  </g>
+</svg>

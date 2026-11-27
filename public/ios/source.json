@@ -1,0 +1,27 @@
+{
+  "name": "Swarr",
+  "identifier": "io.github.prxshxnt-dev.swarr",
+  "subtitle": "A free music player",
+  "sourceURL": "https://github.com/prxshxnt-dev/Swarr",
+  "website": "https://github.com/prxshxnt-dev/Swarr",
+  "iconURL": "/img/swarr-logo.svg",
+  "tintColor": "FF8A65",
+  "apps": [
+    {
+      "name": "Swarr",
+      "bundleIdentifier": "com.swarr.ios",
+      "developerName": "prxshxnt-dev",
+      "subtitle": "Every song. No ads. No account.",
+      "localizedDescription": "A free, open-source music player by Prashant (@prxshxnt-dev) with synced lyrics, radio once the queue runs out, background play, lock-screen controls and AirPlay.",
+      "iconURL": "/img/swarr-logo.svg",
+      "tintColor": "FF8A65",
+      "category": "entertainment",
+      "versions": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}

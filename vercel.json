@@ -1,0 +1,16 @@
+{
+  "headers": [
+    {
+      "source": "/(releases|contributions)\\.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|img/|assets/|Audify/|privacy/|addons/|ios/|releases\\.json|contributions\\.json|site\\.webmanifest|favicon|apple-touch-icon|icon-|google881b414d39e80350\\.html|robots\\.txt|sitemap\\.xml).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
