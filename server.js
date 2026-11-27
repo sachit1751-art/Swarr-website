@@ -11,7 +11,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
-// Resolve public origin for OpenGraph / Twitter / canonical URLs (WhatsApp, Telegram, Instagram, Discord, etc.)
+// Resolve public origin for OpenGraph / Twitter / canonical / sitemap URLs (WhatsApp, Telegram, Instagram, Discord, Googlebot, etc.)
 function getOrigin(req) {
   if (process.env.APP_URL) {
     return process.env.APP_URL.replace(/\/$/, '');
@@ -19,7 +19,10 @@ function getOrigin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   if (!host) return '';
   const protoHeader = req.headers['x-forwarded-proto'];
-  const proto = protoHeader ? String(protoHeader).split(',')[0].trim() : (req.protocol || 'http');
+  let proto = protoHeader ? String(protoHeader).split(',')[0].trim() : (req.protocol || 'http');
+  if (!protoHeader && /\.(run\.app|vercel\.app)$/i.test(String(host))) {
+    proto = 'https';
+  }
   return `${proto}://${host}`;
 }
 
@@ -30,14 +33,41 @@ function injectAbsoluteSeoUrls(html, req) {
     ? '/addons/'
     : (req.path === '/privacy' || req.path === '/privacy/' ? '/privacy/' : '/');
   const fullUrl = `${origin}${pagePath}`;
-  return html
+  let out = html
     .replace('<!-- canonical -->', `<link rel="canonical" href="${fullUrl}" />\n    <meta property="og:url" content="${fullUrl}" />\n    <meta name="twitter:url" content="${fullUrl}" />`)
     .replace(/(property="og:image(?::secure_url)?" content=")(\/assets\/aistudio\/IMG_20261127_171102_016_808179e2\.jpg")/g, `$1${origin}$2`)
     .replace(/(name="twitter:image" content=")(\/assets\/aistudio\/IMG_20261127_171102_016_808179e2\.jpg")/g, `$1${origin}$2`)
     .replace(/(rel="image_src" href=")(\/assets\/aistudio\/IMG_20261127_171102_016_808179e2\.jpg")/g, `$1${origin}$2`)
     .replace(/"image": "\/assets\/aistudio\/IMG_20261127_171102_016_808179e2\.jpg"/g, `"image": "${origin}/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg"`)
     .replace(/"screenshot": "\/assets\/aistudio\/IMG_20261127_171102_016_808179e2\.jpg"/g, `"screenshot": "${origin}/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg"`);
+
+  if (pagePath === '/') {
+    out = out.replace(
+      /("@type":\s*"WebSite",\s*"@id":\s*"https:\/\/github\.com\/prxshxnt-dev\/Swarr#website",\s*"url":\s*)"https:\/\/github\.com\/prxshxnt-dev\/Swarr"/,
+      `$1"${origin}/"`
+    );
+  }
+  return out;
 }
+
+// Dynamic robots.txt & sitemap.xml with absolute URLs
+app.get('/robots.txt', (req, res) => {
+  const origin = getOrigin(req);
+  const raw = fs.readFileSync(path.join(__dirname, 'public', 'robots.txt'), 'utf8');
+  const body = origin ? raw.replace(/Sitemap:\s*\/sitemap\.xml/i, `Sitemap: ${origin}/sitemap.xml`) : raw;
+  res.status(200).type('text/plain').send(body);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = getOrigin(req);
+  const raw = fs.readFileSync(path.join(__dirname, 'public', 'sitemap.xml'), 'utf8');
+  const body = origin
+    ? raw
+        .replace(/<loc>(\/[^<]*)<\/loc>/g, `<loc>${origin}$1</loc>`)
+        .replace(/<image:loc>(\/[^<]*)<\/image:loc>/g, `<image:loc>${origin}$1</image:loc>`)
+    : raw;
+  res.status(200).type('application/xml').send(body);
+});
 
 // API routes
 app.get('/api/releases', (req, res) => releasesHandler(req, res));

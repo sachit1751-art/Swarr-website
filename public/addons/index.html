@@ -3,22 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Build audio add-ons · Swarr</title>
-<meta name="description" content="Build a Swarr audio add-on: a small HTTPS API for catalog search, lossless playback and downloads. Protocol, examples and a working starter.">
+<title>Audio Add-ons Protocol — Swarr</title>
+<meta name="description" content="Build a Swarr audio add-on with three HTTPS endpoints for catalog search, lossless playback, and offline downloads using our starter." />
+<meta name="robots" content="index, follow" />
+<!-- canonical -->
 <link rel="icon" type="image/svg+xml" href="/img/swarr-logo.svg">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261127">
 <meta name="theme-color" content="#ff4a1c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swarr">
-<meta property="og:title" content="Build audio add-ons · Swarr">
-<meta property="og:description" content="Connect your audio service to Swarr with three HTTPS endpoints for search, lossless playback, and downloads.">
+<meta property="og:title" content="Audio Add-ons Protocol — Swarr">
+<meta property="og:description" content="Build a Swarr audio add-on with three HTTPS endpoints for catalog search, lossless playback, and offline downloads using our starter.">
 <meta property="og:image" content="/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg">
+<meta property="og:image:secure_url" content="/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Swarr — A free, open-source music player for Android. Synced lyrics, Equalizer, Offline, No ads.">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Build audio add-ons · Swarr">
-<meta name="twitter:description" content="Connect your audio service to Swarr with three HTTPS endpoints for search, lossless playback, and downloads.">
+<meta name="twitter:title" content="Audio Add-ons Protocol — Swarr">
+<meta name="twitter:description" content="Build a Swarr audio add-on with three HTTPS endpoints for catalog search, lossless playback, and offline downloads using our starter.">
 <meta name="twitter:image" content="/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg">
+<meta name="twitter:image:alt" content="Swarr — A free, open-source music player for Android. Synced lyrics, Equalizer, Offline, No ads.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Audio Add-ons Protocol — Swarr",
+  "description": "Build a Swarr audio add-on with three HTTPS endpoints for catalog search, lossless playback, and offline downloads using our starter.",
+  "image": "/assets/aistudio/IMG_20261127_171102_016_808179e2.jpg",
+  "author": [
+    { "@type": "Person", "name": "Sachit" },
+    { "@type": "Person", "name": "Prashant", "url": "https://github.com/prxshxnt-dev" }
+  ],
+  "publisher": { "@type": "Organization", "name": "Swarr" }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
@@ -59,9 +80,9 @@ p code, li code, td code { background: var(--night-3); padding: .12em .4em; bord
 /* Top bar: stays put and blurs what scrolls under it. */
 .nav { position: sticky; top: 0; z-index: 20; height: var(--nav-h); background: color-mix(in oklab, var(--night) 78%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color .3s; }
 .nav[data-scrolled] { border-color: var(--line); }
-.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-stretch: 80%; font-size: 21px; }
-.brand img { width: 30px; height: 30px; }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { flex: 0 0 auto; min-width: 0; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-stretch: 80%; font-size: 21px; line-height: 1; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; flex: none; border-radius: 9px; }
 .brand small { color: var(--muted); font-weight: 500; font-stretch: 100%; font-size: 14px; }
 .nav-links { display: flex; gap: 6px; }
 .nav-links a { text-decoration: none; color: var(--muted); padding: 8px 14px; border-radius: 99px; font-size: 15px; transition: background-color .2s, color .2s; }
@@ -161,7 +182,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 }
 @media (max-width: 600px) {
   .rules { grid-template-columns: minmax(0, 1fr); }
+  .nav .wrap { gap: 10px; }
+  .brand { font-size: 19px; gap: 8px; }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; }
   .brand small, .nav-links a:first-child { display: none; }
+  .nav-links a { padding: 7px 11px; font-size: 14px; }
+  .hero { padding: 36px 0 32px; gap: 28px; }
+  .hero h1 { font-size: clamp(38px, 11vw, 56px); line-height: .96; }
+  .lede { font-size: 16.5px; margin: 18px 0 24px; }
+  .ctas .btn { flex: 1 1 auto; justify-content: center; height: 46px; padding: 0 18px; font-size: 15px; }
   pre { padding: 16px; font-size: 12.5px; }
   .code pre { padding-right: 16px; padding-top: 52px; }
 }

@@ -1,5 +1,7 @@
 const USER = 'prxshxnt-dev';
 
+let lastGoodContributions = null;
+
 function parseGitHubContributionsHtml(html) {
   const tipMap = new Map();
   const tipRe = /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/g;
@@ -32,13 +34,15 @@ function parseGitHubContributionsHtml(html) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1800');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
 
   try {
     const ghRes = await fetch(`https://github.com/users/${USER}/contributions`, {
+      cache: 'no-store',
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; SwarrWeb/1.0)',
-        'Accept': 'text/html',
+        Accept: 'text/html',
       },
     });
 
@@ -46,20 +50,32 @@ export default async function handler(req, res) {
       const html = await ghRes.text();
       const parsed = parseGitHubContributionsHtml(html);
       if (parsed.contributions.length >= 300) {
-        return res.status(200).json({ ...parsed, source: 'github' });
+        const payload = { ...parsed, source: 'github', fetched_at: new Date().toISOString() };
+        lastGoodContributions = payload;
+        return res.status(200).json(payload);
       }
     }
 
-    const fallbackRes = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`);
+    const fallbackRes = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`, {
+      cache: 'no-store',
+    });
     if (fallbackRes.ok) {
       const data = await fallbackRes.json();
       if (data && Array.isArray(data.contributions) && data.contributions.length) {
-        return res.status(200).json({ ...data, source: 'jogruber' });
+        const payload = { ...data, source: 'jogruber', fetched_at: new Date().toISOString() };
+        lastGoodContributions = payload;
+        return res.status(200).json(payload);
       }
     }
 
+    if (lastGoodContributions) {
+      return res.status(200).json({ ...lastGoodContributions, source: 'stale-fallback' });
+    }
     return res.status(502).json({ error: 'Unable to load GitHub contributions' });
   } catch (err) {
+    if (lastGoodContributions) {
+      return res.status(200).json({ ...lastGoodContributions, source: 'stale-fallback' });
+    }
     return res.status(502).json({ error: 'Contributions fetch failed', detail: String(err?.message || err) });
   }
 }

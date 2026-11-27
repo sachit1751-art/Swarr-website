@@ -425,9 +425,14 @@ let currentRaf = 0;
     centres = figs.map((f) => f.offsetLeft + f.offsetWidth / 2);
     // On phones one flick covers a lot of page, so the row takes twice the
     // scrolling to cross and can't be skipped past in a blink.
-    pin.style.height = Math.round(railTravel * (innerWidth < 900 ? 2.2 : 1) + svh - nav.offsetHeight) + "px";
+    pin.style.height = Math.round(railTravel * (innerWidth < 900 ? 2.1 : 1.15) + svh - nav.offsetHeight) + "px";
+    railFx(svh, !still);
   }
   layout(true); addEventListener("resize", () => layout(false)); addEventListener("load", () => layout(true));
+  figs.forEach((f) => {
+    const im = f.querySelector("img");
+    if (im && !im.complete) im.addEventListener("load", () => layout(true), { once: true });
+  });
   if (document.fonts) document.fonts.ready.then(() => layout(true));
 
   /* ===== closing word ===== */
@@ -453,22 +458,6 @@ let currentRaf = 0;
   }
   function renderReleases(list, live) {
     const box = $("rel-list"); box.innerHTML = "";
-    const latestWinRel = list.find((r) => (r.assets || []).some((a) => /\.exe$/i.test(a.name)));
-    const latestWinExe = latestWinRel && (latestWinRel.assets || []).find((a) => /\.exe$/i.test(a.name));
-    if (latestWinExe) {
-      document.querySelectorAll("[data-win-exe]").forEach((link) => {
-        link.href = latestWinExe.browser_download_url;
-      });
-      const winSize = $("win-size");
-      if (winSize) {
-        winSize.hidden = !latestWinExe.size;
-        if (latestWinExe.size) winSize.textContent = mb(latestWinExe.size);
-      }
-      const winVer = $("win-ver");
-      if (winVer) {
-        winVer.textContent = "Windows 10/11 (x64) · Latest Windows build: " + latestWinRel.tag_name + (latestWinExe.size ? " (" + mb(latestWinExe.size) + ")" : "") + " · Unsigned installer (SmartScreen: More info → Run anyway).";
-      }
-    }
     list.slice(0, 5).forEach((rel, i) => {
       const assets = rel.assets || [];
       const isPhoneApk = (a) => /\.apk$/i.test(a.name) && !/(?:^tv-|TV|Wear)/i.test(a.name);
@@ -476,28 +465,17 @@ let currentRaf = 0;
         assets.find((a) => isPhoneApk(a) && /arm64-v8a/i.test(a.name)) ||
         assets.find((a) => isPhoneApk(a) && /universal/i.test(a.name)) ||
         assets.find((a) => isPhoneApk(a) && /^Swarr-[0-9]/i.test(a.name)) ||
-        assets.find(isPhoneApk);
-      const tvApk = assets.find((a) => /TV.*\.apk$/i.test(a.name) || /^tv-.*\.apk$/i.test(a.name));
-      const wearApk = assets.find((a) => /Wear.*\.apk$/i.test(a.name));
-      const winExe = assets.find((a) => /\.exe$/i.test(a.name));
+        assets.find(isPhoneApk) ||
+        assets.find((a) => /\.apk$/i.test(a.name));
       const apkUrl = phoneApk && phoneApk.browser_download_url;
-      const downloads = assets.filter((a) => /\.(apk|exe)$/i.test(a.name)).reduce((n, a) => n + (a.download_count || 0), 0);
+      const downloads = assets.filter((a) => /\.apk$/i.test(a.name)).reduce((n, a) => n + (a.download_count || 0), 0);
       const notes = notesOf(rel);
       const when = new Date(rel.published_at);
       const dated = isNaN(when) ? "" : when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " &middot; " + ago(rel.published_at);
       const row = document.createElement("article"); row.className = "rel";
       let sideHtml = '<div class="side" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">';
       if (phoneApk) {
-        sideHtml += '<a class="btn btn-tint btn-small" href="' + esc(phoneApk.browser_download_url) + '" title="Download Phone APK"><svg class="line-ico"><use href="#i-download"/></svg>Phone' + (phoneApk.size ? ' <span class="sub">' + mb(phoneApk.size) + '</span>' : '') + '</a>';
-      }
-      if (winExe) {
-        sideHtml += '<a class="btn btn-line btn-small" href="' + esc(winExe.browser_download_url) + '" title="Download Windows x64 Installer"><svg class="line-ico"><use href="#i-desktop"/></svg>Windows' + (winExe.size ? ' <span class="sub">' + mb(winExe.size) + '</span>' : '') + '</a>';
-      }
-      if (tvApk) {
-        sideHtml += '<a class="btn btn-line btn-small" href="' + esc(tvApk.browser_download_url) + '" title="Download Android TV APK"><svg class="line-ico"><use href="#i-tv"/></svg>TV' + (tvApk.size ? ' <span class="sub">' + mb(tvApk.size) + '</span>' : '') + '</a>';
-      }
-      if (wearApk) {
-        sideHtml += '<a class="btn btn-line btn-small" href="' + esc(wearApk.browser_download_url) + '" title="Download Wear OS APK"><svg class="line-ico"><use href="#i-watch"/></svg>Wear OS' + (wearApk.size ? ' <span class="sub">' + mb(wearApk.size) + '</span>' : '') + '</a>';
+        sideHtml += '<a class="btn btn-tint btn-small" href="' + esc(phoneApk.browser_download_url) + '" title="Download Android APK"><svg class="line-ico"><use href="#i-download"/></svg>Download APK' + (phoneApk.size ? ' <span class="sub">' + mb(phoneApk.size) + '</span>' : '') + '</a>';
       }
       if (rel.html_url) {
         sideHtml += '<a href="' + esc(rel.html_url) + '" target="_blank" rel="noopener" style="font-size: 13px; margin-left: auto;">Notes &rsaquo;</a>';
@@ -514,22 +492,18 @@ let currentRaf = 0;
       box.appendChild(row);
 
       if (i === 0) {
-        $("ver-badge").textContent = rel.tag_name;
-        if (notes.length) $("ver-note").textContent = "Latest release: " + notes[0];
+        $("ver-badge").textContent = rel.tag_name + (rel.prerelease ? " · Pre" : "");
+        if (notes.length) {
+          $("ver-note").textContent = "Latest release: " + notes[0];
+        } else if (rel.name && rel.name !== rel.tag_name) {
+          $("ver-note").textContent = rel.name;
+        } else {
+          $("ver-note").textContent = "See what's new in " + rel.tag_name;
+        }
 
         document.querySelectorAll("[data-latest-apk]").forEach((link) => {
           link.href = apkUrl || LATEST_PAGE;
         });
-        if (tvApk) {
-          document.querySelectorAll("[data-apk='tv']").forEach((link) => {
-            link.href = tvApk.browser_download_url;
-          });
-        }
-        if (wearApk) {
-          document.querySelectorAll("[data-apk='wear']").forEach((link) => {
-            link.href = wearApk.browser_download_url;
-          });
-        }
 
         const size = $("dl-size");
         size.hidden = !(phoneApk && phoneApk.size);
@@ -537,116 +511,154 @@ let currentRaf = 0;
       }
     });
     $("rel-intro").textContent = list.length + (list.length === 1 ? " published build" : " published builds") + ", straight from GitHub Releases.";
-    $("rel-source").textContent = live ? "Read live from the GitHub Releases API." : "Loaded from repository releases feed.";
+    $("rel-source").textContent = live ? "Synced live from GitHub Releases (prxshxnt-dev/Swarr)." : "Loaded from repository releases feed.";
   }
-  const published = (list) => Array.isArray(list) ? list.filter((r) => !r.draft && !r.prerelease) : [];
+  const published = (list) => {
+    if (!Array.isArray(list)) return [];
+    const nonDraft = list.filter((r) => !r.draft);
+    const stable = nonDraft.filter((r) => !r.prerelease);
+    return stable.length ? stable : nonDraft;
+  };
   const getJson = (url, opts) => fetch(url, opts).then((r) => {
     const ct = (r.headers.get("content-type") || "").toLowerCase();
     if (!r.ok || !ct.includes("application/json")) return Promise.reject(r.status);
     return r.json();
   });
-  const newestTime = (list) => (list && list[0] && list[0].published_at) ? new Date(list[0].published_at).getTime() || 0 : 0;
+  const relSig = (list) => (list || []).slice(0, 5).map((r) =>
+    [
+      r.tag_name || "",
+      r.name || "",
+      r.published_at || "",
+      r.prerelease ? "1" : "0",
+      (r.body || "").length,
+      (r.assets || []).map((a) => `${a.name}:${a.size || 0}:${a.download_count || 0}`).join(","),
+    ].join("|")
+  ).join("||");
 
   let releasesShown = false;
-  let renderedTime = 0;
+  let renderedSig = "";
   let renderedLive = false;
   const applyReleases = (list, live) => {
     const clean = published(list);
     if (!clean.length) return false;
-    const ts = newestTime(clean);
-    if (!releasesShown || ts > renderedTime || (ts === renderedTime && live && !renderedLive)) {
+    const sig = relSig(clean);
+    if (!releasesShown || sig !== renderedSig || (live && !renderedLive)) {
       renderReleases(clean, live);
       releasesShown = true;
-      renderedTime = ts;
+      renderedSig = sig;
       renderedLive = live;
     }
     return true;
   };
 
-  function renderEmptyReleases(live) {
+  function updateStars(count) {
+    const s = $("stars-nav");
+    if (!s) return;
+    if (typeof count === "number" && count > 0) {
+      s.textContent = count.toLocaleString("en-US");
+      s.hidden = false;
+    } else {
+      s.hidden = true;
+    }
+  }
+
+  function renderEmptyReleases(live, repoInfo, latestCommit) {
     const box = $("rel-list");
+    const commitLine = latestCommit && latestCommit.message
+      ? '<p style="margin-top:6px;">Latest commit on <code>' + esc((repoInfo && repoInfo.default_branch) || "main") + '</code>: <a href="' + esc(latestCommit.url || "https://github.com/prxshxnt-dev/Swarr/commits") + '" target="_blank" rel="noopener">' + esc(latestCommit.message) + '</a>' + (latestCommit.date ? ' (' + esc(ago(latestCommit.date)) + ')' : '') + '.</p>'
+      : '';
+    const emptySig = "EMPTY|" + (live ? "1" : "0") + "|" + (latestCommit?.message || "") + "|" + (repoInfo?.pushed_at || "");
+    if (releasesShown && renderedSig === emptySig) return;
+    renderedSig = emptySig;
+    releasesShown = true;
+    renderedLive = live;
+
     box.innerHTML =
       '<article class="rel">' +
       '<div class="ver"><b>Upcoming</b><span class="new">GitHub</span></div>' +
-      '<div class="notes"><h3>No releases published yet</h3><p>Builds for Swarr will appear here automatically as soon as they are published to <a href="https://github.com/prxshxnt-dev/Swarr/releases" target="_blank" rel="noopener">prxshxnt-dev/Swarr</a>.</p></div>' +
+      '<div class="notes"><h3>No releases published yet</h3><p>Builds for Swarr will appear here automatically as soon as they are published to <a href="https://github.com/prxshxnt-dev/Swarr/releases" target="_blank" rel="noopener">prxshxnt-dev/Swarr</a>.</p>' + commitLine + '</div>' +
       '<div class="side" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><a class="btn btn-tint btn-small" href="https://github.com/prxshxnt-dev/Swarr" target="_blank" rel="noopener"><svg class="line-ico"><use href="#i-code"/></svg>View Repository</a></div>' +
       '</article>';
     $("ver-badge").textContent = "GitHub";
-    $("ver-note").textContent = "Follow Swarr releases on prxshxnt-dev/Swarr";
-    $("rel-intro").textContent = "Synced directly from prxshxnt-dev/Swarr on GitHub Releases.";
-    $("rel-source").textContent = live ? "Read live from the GitHub Releases API (prxshxnt-dev/Swarr)." : "Source of truth: github.com/prxshxnt-dev/Swarr.";
+    $("ver-note").textContent = latestCommit && latestCommit.message
+      ? "Latest on GitHub: " + latestCommit.message
+      : "Follow Swarr releases on prxshxnt-dev/Swarr";
+    $("rel-intro").textContent = "Synced live with prxshxnt-dev/Swarr on GitHub.";
+    const pushedNote = repoInfo && repoInfo.pushed_at ? " · Last updated " + ago(repoInfo.pushed_at) : "";
+    $("rel-source").textContent = (live ? "Synced live from GitHub (prxshxnt-dev/Swarr)" : "Source of truth: github.com/prxshxnt-dev/Swarr") + pushedNote + ".";
   }
 
-  (async () => {
-    // Paint from local feed only if it has builds, then always upgrade with live GitHub data from prxshxnt-dev/Swarr.
-    getJson("/releases.json", { cache: "no-store" })
-      .then((list) => applyReleases(list, false))
-      .catch(() => {});
+  let lastGithubSyncAt = 0;
+  let githubSyncInFlight = null;
 
-    let liveLoaded = false;
-    try {
-      const apiData = await getJson("/api/releases", { cache: "no-store" });
-      if (apiData && Array.isArray(apiData.releases)) {
-        if (apiData.releases.length > 0 && applyReleases(apiData.releases, true)) {
-          liveLoaded = true;
-        } else if (apiData.releases.length === 0) {
-          renderEmptyReleases(true);
-          releasesShown = true;
-          liveLoaded = true;
-        }
-      }
-      if (apiData && apiData.stargazers_count > 0) {
-        const s = $("stars-nav");
-        s.textContent = apiData.stargazers_count.toLocaleString("en-US");
-        s.hidden = false;
-      }
-    } catch {}
+  async function syncGitHub(force = false) {
+    const now = Date.now();
+    if (!force && now - lastGithubSyncAt < 20000) return;
+    if (githubSyncInFlight) return githubSyncInFlight;
+    lastGithubSyncAt = now;
 
-    if (!liveLoaded) {
+    githubSyncInFlight = (async () => {
+      const bust = "?t=" + Date.now();
+      let liveLoaded = false;
       try {
-        const ghList = await getJson("https://api.github.com/repos/prxshxnt-dev/Swarr/releases?per_page=15", { cache: "no-store" });
-        if (Array.isArray(ghList) && ghList.length > 0 && applyReleases(ghList, true)) {
-          liveLoaded = true;
-        } else if (Array.isArray(ghList) && ghList.length === 0) {
-          renderEmptyReleases(true);
-          releasesShown = true;
-          liveLoaded = true;
+        const apiData = await getJson("/api/releases" + bust, { cache: "no-store" });
+        if (apiData) {
+          updateStars(apiData.stargazers_count);
+          if (Array.isArray(apiData.releases)) {
+            if (apiData.releases.length > 0 && applyReleases(apiData.releases, true)) {
+              liveLoaded = true;
+            } else {
+              renderEmptyReleases(true, apiData.repo, apiData.latest_commit);
+              liveLoaded = true;
+            }
+          }
         }
       } catch {}
-    }
 
-    if (!releasesShown) {
-      applyReleases(FALLBACK, false);
-    }
-    if (!releasesShown) {
-      renderEmptyReleases(false);
-    }
-  })();
-
-  getJson("https://api.github.com/repos/prxshxnt-dev/Swarr", { cache: "no-store" })
-    .then((repo) => {
-      if (repo && repo.stargazers_count > 0) {
-        const s = $("stars-nav");
-        s.textContent = repo.stargazers_count.toLocaleString("en-US");
-        s.hidden = false;
+      if (!liveLoaded) {
+        try {
+          const [ghList, repo] = await Promise.all([
+            getJson("https://api.github.com/repos/prxshxnt-dev/Swarr/releases?per_page=15", { cache: "no-store" }),
+            getJson("https://api.github.com/repos/prxshxnt-dev/Swarr", { cache: "no-store" }).catch(() => null),
+          ]);
+          if (repo) updateStars(repo.stargazers_count);
+          if (Array.isArray(ghList) && ghList.length > 0 && applyReleases(ghList, true)) {
+            liveLoaded = true;
+          } else if (Array.isArray(ghList) && ghList.length === 0) {
+            renderEmptyReleases(true, repo, null);
+            liveLoaded = true;
+          }
+        } catch {}
       }
-    })
-    .catch(() => {});
 
-  // ios/source.json is written at deploy time too, once an iPhone build exists.
-  getJson("/ios/source.json", { cache: "no-cache" }).then((src) => {
-    const v = src && src.apps && src.apps[0] && src.apps[0].versions && src.apps[0].versions[0];
-    if (!v || !v.version) return;
-    const el = $("ios-ver");
-    el.textContent = "Status: Coming Soon · In development for iOS " + String(v.minOSVersion || "16.0").replace(/\.0$/, "") + " or newer";
-    el.hidden = false;
-  }).catch(() => {});
+      if (!releasesShown) {
+        applyReleases(FALLBACK, false);
+      }
+      if (!releasesShown) {
+        renderEmptyReleases(false, null, null);
+      }
+    })().finally(() => {
+      githubSyncInFlight = null;
+    });
+
+    return githubSyncInFlight;
+  }
+
+  // Paint from local feed only if it has builds, then always upgrade with live GitHub data from prxshxnt-dev/Swarr.
+  getJson("/releases.json", { cache: "no-store" })
+    .then((list) => applyReleases(list, false))
+    .catch(() => {});
+  syncGitHub(true);
 
   /* ===== contribution calendar ===== */
   // A year of days from GitHub's contribution graph, by week, newest on the right.
   let calResizeBound = false;
   let calFitFn = null;
+  let renderedCalSig = "";
   function renderCalendar(days) {
+    const calSig = days.length + ":" + days.reduce((s, d) => s + d.count, 0) + ":" + (days[days.length - 1]?.date || "");
+    if (calSig === renderedCalSig) return;
+    renderedCalSig = calSig;
     const grid = $("cal-grid"), months = $("cal-months");
     grid.textContent = ""; months.textContent = "";
     const first = new Date(days[0].date + "T00:00:00");
@@ -698,9 +710,14 @@ let currentRaf = 0;
     if (!still) requestAnimationFrame(() => grid.classList.add("in"));
   }
 
-  (async () => {
+  let lastCalSyncAt = 0;
+  async function syncContributions(force = false) {
+    const now = Date.now();
+    if (!force && now - lastCalSyncAt < 60000) return;
+    lastCalSyncAt = now;
+    const bust = "?t=" + Date.now();
     const sources = [
-      () => getJson("/api/contributions", { cache: "no-store" }),
+      () => getJson("/api/contributions" + bust, { cache: "no-store" }),
       () => getJson("https://github-contributions-api.jogruber.de/v4/prxshxnt-dev?y=last", { cache: "no-store" }),
       () => getJson("/contributions.json", { cache: "no-store" }),
     ];
@@ -713,10 +730,28 @@ let currentRaf = 0;
         }
       } catch {}
     }
-    $("cal-total").textContent = "See it on GitHub";
-    $("cal-note").textContent = "The calendar couldn't be loaded just now.";
-    $("cal-scroll").hidden = true;
-  })();
+    if (!renderedCalSig) {
+      $("cal-total").textContent = "See it on GitHub";
+      $("cal-note").textContent = "The calendar couldn't be loaded just now.";
+      $("cal-scroll").hidden = true;
+    }
+  }
+  syncContributions(true);
+
+  const onTabReturn = () => {
+    if (!document.hidden) {
+      syncGitHub(false);
+      syncContributions(false);
+    }
+  };
+  document.addEventListener("visibilitychange", onTabReturn);
+  window.addEventListener("focus", onTabReturn);
+  const pollTimer = setInterval(() => {
+    if (!document.hidden) {
+      syncGitHub(false);
+      syncContributions(false);
+    }
+  }, 5 * 60 * 1000);
 
   /* ===== what's on screen ===== */
   // Parts off screen keep their clocks but aren't drawn, so scrolling has
@@ -765,8 +800,11 @@ let currentRaf = 0;
     }
     if (heroOn) {
       const hp = clamp(y / Math.max(1, hero.offsetHeight));
+      const stacked = window.innerWidth <= 900;
       rx += (tx - rx) * 0.08; ry += (ty - ry) * 0.08;
-      phone.style.transform = "translateY(" + (-hp * 70).toFixed(1) + "px) rotate(" + (-2 + hp * 4).toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      const tyPx = stacked ? 0 : (-hp * 70);
+      const rotZ = stacked ? (-1 + hp * 2) : (-2 + hp * 4);
+      phone.style.transform = "translateY(" + tyPx.toFixed(1) + "px) rotate(" + rotZ.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
     }
 
     if (visible) {
@@ -803,6 +841,7 @@ let currentRaf = 0;
     // drawn, so it can't feed back on itself and wobble.
     if (tilt) figs.forEach((f, i) => { const c = clamp((centres[i] - shift - innerWidth / 2) / innerWidth, -1, 1); f.style.transform = "perspective(1000px) rotateY(" + (c * -16).toFixed(2) + "deg) translateY(" + (Math.abs(c) * 26).toFixed(1) + "px) scale(" + (1 - Math.abs(c) * 0.06).toFixed(3) + ")"; });
   }
+  railFx(svh, !still);
   if (still) {
     const stillRail = () => { if (pinned) railFx(svh, false); };
     addEventListener("scroll", stillRail, { passive: true });
@@ -817,5 +856,8 @@ let currentRaf = 0;
   return () => {
     stopped = true;
     if (currentRaf) cancelAnimationFrame(currentRaf);
+    clearInterval(pollTimer);
+    document.removeEventListener("visibilitychange", onTabReturn);
+    window.removeEventListener("focus", onTabReturn);
   };
 }

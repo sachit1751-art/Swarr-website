@@ -82,9 +82,9 @@ h3 { font-size: clamp(27px, 2.6vw, 34px); line-height: 1; font-weight: 750; font
   .nav.raised { background: var(--tint); }
   .nav.solid { background: var(--night); }
 }
-.brand { flex-shrink: 0; display: flex; align-items: center; gap: 10px; text-decoration: none; font: 800 21px/1 var(--font); font-stretch: 80%; letter-spacing: -0.01em; }
-.brand img { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 22%, transparent); }
-.brand span { display: inline-block; white-space: nowrap; }
+.brand { flex: 0 0 auto; min-width: 0; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 800 21px/1 var(--font); font-stretch: 80%; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; flex: none; border-radius: 9px; box-shadow: 0 0 0 1.5px color-mix(in oklab, currentColor 26%, transparent), 0 2px 8px -2px rgba(0, 0, 0, .18); }
+.brand span { display: inline-block; white-space: nowrap; line-height: 1; padding-top: 1px; }
 .nav.solid .brand img { box-shadow: 0 0 0 1px var(--night-line); }
 .nav nav { display: flex; gap: 22px; }
 .nav nav a { text-decoration: none; font-size: 15px; font-weight: 500; opacity: .78; transition: opacity .2s; }
@@ -92,7 +92,7 @@ h3 { font-size: clamp(27px, 2.6vw, 34px); line-height: 1; font-weight: 750; font
 .nav-right { flex-shrink: 0; min-width: 0; margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
 .nav .dl { background: var(--ink); color: var(--tint); flex-shrink: 0; }
 .nav.solid .dl { background: var(--tint); color: var(--ink); }
-.nav-toggle { display: none; padding: 7px 9px; border-radius: 9px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--line); color: inherit; background: transparent; }
+.nav-toggle { display: none; width: 38px; height: 38px; padding: 0; border-radius: 10px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--line); color: inherit; background: transparent; }
 .nav-toggle:hover { background: rgba(0,0,0,0.06); }
 .nav.solid .nav-toggle:hover { background: rgba(255,255,255,0.1); }
 .nav-toggle svg { width: 20px; height: 20px; stroke: currentColor; display: block; }
@@ -444,16 +444,16 @@ body.menu-open {
 .stack .cardx img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- screens rail ---------- */
-.rail-wrap { width: 100%; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-block: 10px 30px; }
+.rail-wrap { width: 100%; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-block: 16px 32px; }
 .rail-wrap::-webkit-scrollbar { display: none; }
-.rail { display: flex; gap: 22px; width: max-content; padding-inline: var(--gutter); margin-inline: auto; }
-.rail figure { margin: 0; width: clamp(210px, 21vw, 262px); scroll-snap-align: center; display: grid; gap: 14px; }
+.rail { display: flex; gap: clamp(20px, 3vw, 40px); width: max-content; padding-inline: var(--gutter); margin-inline: auto; }
+.rail figure { margin: 0; width: clamp(205px, min(22vw, 29svh), 268px); scroll-snap-align: center; display: grid; gap: 14px; flex: none; }
 .rail img { width: 100%; height: auto; border-radius: 26px; box-shadow: 0 30px 50px -34px rgba(20, 10, 10, .55); }
-.rail figcaption { font-size: 15px; font-weight: 600; padding-left: 4px; }
-.rail figcaption span { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+.rail figcaption { font-size: 15px; font-weight: 600; padding-left: 4px; line-height: 1.35; text-wrap: pretty; }
+.rail figcaption span { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
 .screens.pinned .rail-wrap { overflow: hidden; scroll-snap-type: none; }
 .screens.pinned .pin-stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); display: flex; align-items: center; }
-.screens.pinned .rail { margin-inline: 0; will-change: transform; }
+.screens.pinned .rail { margin-inline: 0; padding-inline: max(var(--gutter), calc(50vw - 140px)); will-change: transform; }
 .screens.pinned .rail figure { will-change: transform; }
 
 
@@ -577,10 +577,12 @@ footer .about p.legal { margin-top: 10px; font-size: 12.5px; line-height: 1.5; o
   .nav nav { display: none; }
 }
 @media (max-width: 900px) {
+  .hero { padding-top: calc(var(--nav-h) + clamp(24px, 5.5vw, 44px)); }
   .hero-grid, .crate-grid, .ios, .faq-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid { gap: 36px; }
   .head.split { grid-template-columns: minmax(0, 1fr); }
   .faq-grid .head { position: static; }
-  .stage { padding-block: 24px 8px; }
+  .stage { padding-block: 16px 8px; gap: 26px; }
   .crate { height: 280vh; height: 280svh; }
   .crate-grid { gap: 20px; }
   .stack { width: min(300px, 62vw); grid-row: 1; }
@@ -603,27 +605,59 @@ footer .about p.legal { margin-top: 10px; font-size: 12.5px; line-height: 1.5; o
   .crate p, .crate-steps span { display: none; }
   .hz span:nth-child(2n) { visibility: hidden; }
   .eq { height: 170px; }
+  .nav .wrap { min-height: 58px; padding-block: 8px; gap: 8px; }
+  .brand { font-size: 19.5px; gap: 8px; }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; }
+  .nav-right { gap: 6px; }
   .nav .gh { display: none; }
   .nav .ios-btn .sub { display: none; }
   /* Discord stays, as its logo only, so the three nav buttons don't crowd. */
   .nav .dc span { display: none; }
   .nav .dc { padding: 0 11px; }
-  .nav .wrap { gap: 10px; }
-  .nav-right .btn-small { padding: 0 12px; gap: 6px; }
+  .nav-right .btn-small { height: 36px; padding: 0 12px; font-size: 13.5px; gap: 6px; }
+  .nav .nav-toggle { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+  .hero { padding-top: calc(var(--nav-h) + 22px); padding-bottom: 12px; }
+  .hero-grid { gap: 28px; }
+  .hero-copy { gap: 18px; }
+  .badge { font-size: 13.5px; padding: 4px 12px 4px 4px; gap: 8px; }
+  .badge b { font-size: 12px; padding: 5px 9px; }
+  .hero h1 { font-size: clamp(42px, 12vw, 58px); line-height: .96; }
+  .hero h1 .hl { padding-block: .05em .08em; margin-block: -.02em -.04em; }
+  .hero h1 mark { padding: .02em .14em; border-radius: 4px; }
+  .lede { font-size: 16.5px; line-height: 1.5; max-width: 100%; }
+  .ctas { width: 100%; gap: 8px; }
+  .ctas .btn { height: 46px; padding: 0 16px; font-size: 14.5px; flex: 1 1 auto; justify-content: center; }
+  .hero .ctas #dl-hero { flex: 1 1 100%; }
+  .fine { font-size: 13.5px; gap: 6px 14px; }
+  .stage { padding-block: 12px 4px; gap: 24px; }
+  .phone { width: min(268px, 74vw); border-radius: 42px; padding: 14px 14px 12px; gap: 10px; }
+  .callout { font-size: 13.5px; padding-inline: 8px; }
+  .wave { margin-top: 28px; margin-bottom: 18px; height: 42px; }
+  .rail figure { width: clamp(195px, min(56vw, 27svh), 238px); }
+  .screens.pinned .rail { padding-inline: max(var(--gutter), calc(50vw - 115px)); gap: 18px; }
   .ticker-list { font-size: 17px; padding-block: 16px; }
-  .ctas .btn { flex: 1 1 auto; justify-content: center; }
   .outro .ctas { width: 100%; }
 }
-@media (max-width: 360px) {
-  .brand { font-size: 18px; gap: 8px; }
-  .hero { padding-top: calc(var(--nav-h) + 16px); padding-bottom: 24px; }
-  .hero-grid { gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 380px) {
+  .nav .wrap { gap: 6px; }
+  .brand { font-size: 18px; gap: 7px; }
+  .brand img { width: 26px; height: 26px; }
+  .nav-right .btn-small { height: 34px; padding: 0 10px; font-size: 13px; gap: 5px; }
+  .nav .nav-toggle { width: 34px; height: 34px; }
+  .hero { padding-top: calc(var(--nav-h) + 18px); }
   .hero-copy { gap: 16px; }
-  .hero h1 { font-size: clamp(32px, 10vw, 40px) !important; line-height: 1.05; }
-  .stage { padding-block: 8px 4px; max-width: 280px; margin-inline: auto; }
+  .badge { font-size: 12.5px; padding: 4px 10px 4px 4px; gap: 7px; }
+  .badge b { font-size: 11.5px; padding: 4px 8px; }
+  .hero h1 { font-size: clamp(36px, 11vw, 44px); line-height: .98; }
+  .lede { font-size: 15.5px; line-height: 1.48; }
   .hero .btn .sub { display: none; }
-  .ctas { gap: 8px; }
-  .btn { padding: 10px 14px; font-size: 13.5px; }
+  .ctas .btn { height: 44px; padding: 0 13px; font-size: 13.5px; gap: 7px; }
+  .fine { font-size: 13px; gap: 6px 12px; }
+  .phone { width: min(244px, 74vw); border-radius: 38px; padding: 12px 12px 10px; gap: 9px; }
+  .island { width: 72px; height: 20px; }
+  .song .t { font-size: 15.5px; }
+  .controls .pp svg { width: 40px; height: 40px; }
+  .controls .skip svg { width: 26px; height: 26px; }
 }
 
 @supports (animation-timeline: view()) {
